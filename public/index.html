@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">PERSONAL FINANCE</p>
+        <h1>Expense Tracker</h1>
+      </div>
+      <p class="header-date" id="todayLabel"></p>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <section class="summary-section" aria-labelledby="summaryHeading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h2 id="summaryHeading">This month's spending</h2>
+        </div>
+        <span class="summary-month" id="summaryMonth"></span>
+      </div>
+      <div class="summary-grid" id="summaryContent" aria-live="polite">
+        <div class="summary-card total-card">
+          <span class="card-label">Total spent</span>
+          <strong id="summaryTotal">Loading…</strong>
+          <span class="card-hint">Across all expenses</span>
+        </div>
+        <div class="category-card">
+          <span class="card-label">By category</span>
+          <div class="category-list" id="categoryBreakdown"><span class="muted">Loading…</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel form-panel" aria-labelledby="formHeading">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow" id="formEyebrow">NEW EXPENSE</p>
+            <h2 id="formHeading">Add an expense</h2>
+          </div>
+        </div>
+        <form id="expenseForm" novalidate>
+          <div class="form-grid">
+            <label class="field field-wide">
+              <span>Title <em>Required</em></span>
+              <input id="title" name="title" type="text" maxlength="100" required placeholder="e.g. Weekly groceries">
+              <small class="field-error" data-error-for="title"></small>
+            </label>
+            <label class="field">
+              <span>Amount <em>Required</em></span>
+              <div class="input-prefix"><span>₹</span><input id="amount" name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+              <small class="field-error" data-error-for="amount"></small>
+            </label>
+            <label class="field">
+              <span>Category <em>Required</em></span>
+              <select id="category" name="category" required></select>
+              <small class="field-error" data-error-for="category"></small>
+            </label>
+            <label class="field">
+              <span>Date <em>Required</em></span>
+              <input id="date" name="date" type="date" required>
+              <small class="field-error" data-error-for="date"></small>
+            </label>
+            <label class="field field-wide">
+              <span>Note <small>(Optional)</small></span>
+              <textarea id="note" name="note" maxlength="1000" rows="3" placeholder="Add a little context…"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button primary" id="submitButton" type="submit">Add expense</button>
+            <button class="button secondary" id="cancelButton" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel filters-panel" aria-labelledby="filtersHeading">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">FIND AN EXPENSE</p>
+            <h2 id="filtersHeading">Filters</h2>
+          </div>
+        </div>
+        <form id="filtersForm">
+          <label class="field">
+            <span>Search title</span>
+            <input id="filterTitle" type="search" placeholder="Search by title…">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="filterCategory"></select>
+          </label>
+          <div class="date-filter-grid">
+            <label class="field"><span>From date</span><input id="filterFrom" type="date"></label>
+            <label class="field"><span>To date</span><input id="filterTo" type="date"></label>
+          </div>
+          <small class="filter-error" id="filterDateError" role="alert"></small>
+          <div class="form-actions filter-actions">
+            <button class="button primary" type="submit">Apply filters</button>
+            <button class="button secondary" id="clearFiltersButton" type="button">Clear filters</button>
+          </div>
+        </form>
+        <p class="filter-note">Combine any filters to narrow the list. The summary above always shows the full month.</p>
+      </section>
+    </div>
+
+    <section class="panel expenses-panel" aria-labelledby="expensesHeading">
+      <div class="section-heading list-heading">
+        <div>
+          <p class="eyebrow">TRANSACTIONS</p>
+          <h2 id="expensesHeading">All expenses</h2>
+        </div>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+      <div class="list-status" id="listStatus" role="status" aria-live="polite"></div>
+      <div class="expense-table-wrap">
+        <table class="expense-table">
+          <thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody id="expenseRows"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">₹</div>
+        <h3>No expenses found</h3>
+        <p>Try changing your filters or add a new expense to get started.</p>
+      </div>
+    </section>
+  </main>
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalHeading" aria-describedby="deleteModalDescription">
+      <div class="modal-icon" aria-hidden="true">!</div>
+      <p class="eyebrow">DELETE EXPENSE</p>
+      <h2 id="deleteModalHeading">Delete this expense?</h2>
+      <p id="deleteModalDescription">This will permanently remove <strong id="deleteExpenseTitle"></strong>. This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="button secondary" id="cancelDeleteButton" type="button">Cancel</button>
+        <button class="button danger" id="confirmDeleteButton" type="button">Delete expense</button>
+      </div>
+    </section>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
